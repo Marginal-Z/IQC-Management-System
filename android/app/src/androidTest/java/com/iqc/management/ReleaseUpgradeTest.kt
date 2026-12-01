@@ -19,12 +19,19 @@ class ReleaseUpgradeTest {
             session.prefs.edit().putString("upgrade.test.marker","iqc-upgrade-fixture").putInt("upgrade.test.version",version).commit()
             session.saveTokens(JSONObject().put("accessToken","upgrade-fixture-token").put("refreshToken","upgrade-fixture-refresh").put("user",JSONObject().put("id","upgrade-fixture-user")))
             assertFalse(session.prefs.getString("session","")!!.contains("upgrade-fixture-token"))
+            assertEquals("upgrade-fixture-token",session.accessToken())
+            // Instrumentation can finish without an Activity lifecycle transition.
+            // Flush the fixture before the installer kills the target process.
+            assertTrue(session.prefs.edit().putBoolean("upgrade.test.flushed",true).commit())
         }else{
             assertEquals("iqc-upgrade-fixture",session.prefs.getString("upgrade.test.marker",null))
-            assertTrue(version>session.prefs.getInt("upgrade.test.version",Int.MAX_VALUE))
+            assertNotNull("Encrypted session was not persisted",session.prefs.getString("session",null))
+            if(args.getString("upgradePhase")=="verify")assertTrue(version>session.prefs.getInt("upgrade.test.version",Int.MAX_VALUE))
             assertEquals("upgrade-fixture-token",session.accessToken())
             assertEquals("upgrade-fixture-user",session.tokens().getJSONObject("user").getString("id"))
-            session.clear();session.prefs.edit().remove("upgrade.test.marker").remove("upgrade.test.version").commit()
+            if(args.getString("upgradePhase")=="verify"){
+                session.clear();session.prefs.edit().remove("upgrade.test.marker").remove("upgrade.test.version").remove("upgrade.test.flushed").commit()
+            }
         }
     }
 }
