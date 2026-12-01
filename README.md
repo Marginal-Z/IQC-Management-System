@@ -10,7 +10,7 @@
 
 ## 本机服务器
 
-网页、接口、数据库和照片均由用户电脑上的 WSL Ubuntu 提供，数据保存在 D 盘。GitHub 仅保留源码、测试和构建；GitHub Pages 托管及自动发布已取消。局域网设备使用启动脚本显示的 `http://<电脑局域网 IPv4>:3001/`，详见 [本机服务器](docs/本机服务器.md)。
+网页、接口、数据库和照片均由用户电脑上的 WSL Ubuntu 提供，数据保存在 D 盘。GitHub 仅保留源码、测试和构建；GitHub Pages 托管及自动发布已取消。正式候选模式的局域网设备使用启动脚本显示的 `https://<电脑局域网 IPv4>:3443/`，详见 [本机服务器](docs/本机服务器.md)及[正式版发布](docs/正式版发布.md)。
 
 ## 本机访问
 
@@ -62,6 +62,8 @@ npm run dev
 7. 管理后台可按批次、料号、供应商、送货单、PO 和日期查询完整事件链，打印追溯报告，导出检验记录 CSV。
 
 ## Android
+
+正式候选版采用稳定的本机签名、递增版本和局域网 HTTPS。GitHub 构建未签名 release，签名私钥保存在本机受限目录。候选分发、旧调试包迁移和现场验收见 [正式版发布](docs/正式版发布.md)。
 
 调试安装包：`android/app/build/outputs/apk/debug/app-debug.apk`。Android 工程最低版本暂定 Android 8.0（API 26），target/compile SDK 36，等待实际 PDA 型号后核定。
 

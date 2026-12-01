@@ -1,0 +1,17 @@
+import {startRuntime} from '../server/runtime.js';
+import {runtimeConfig} from '../server/config.js';
+import {createServer} from 'node:https';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const root=resolve('test-results/release-transport');mkdirSync(root,{recursive:true});
+const run=(args:string[])=>execFileSync('openssl',args,{stdio:'pipe'});
+run(['req','-x509','-newkey','rsa:2048','-noenc','-keyout',root+'/untrusted.key','-out',root+'/untrusted.crt','-days','1','-subj','/CN=untrusted','-addext','subjectAltName=IP:10.0.2.2']);
+run(['req','-new','-newkey','rsa:2048','-noenc','-keyout',root+'/wrong-host.key','-out',root+'/wrong-host.csr','-subj','/CN=wrong.invalid']);
+writeFileSync(root+'/wrong-host.ext','basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:wrong.invalid\n');
+run(['x509','-req','-in',root+'/wrong-host.csr','-CA','.secrets/tls/ca.crt','-CAkey','.secrets/tls/ca.key.pem','-CAcreateserial','-out',root+'/wrong-host.crt','-days','1','-extfile',root+'/wrong-host.ext']);
+const service=await startRuntime({dataDir:root+'/data',background:false,config:{...runtimeConfig({}),port:3121,httpsPort:3444,httpsEnabled:true,certFile:resolve('.secrets/tls/server-chain.crt'),keyFile:resolve('.secrets/tls/server.key.pem'),caFile:resolve('config/iqc-root-ca.crt')}});
+const s=(service.app as any).store;if(!s.get('SELECT id FROM users LIMIT 1'))s.createUser('warehouse','Warehouse','UiTestPass!123','warehouse');
+const others=await Promise.all([['untrusted',3445],['wrong-host',3446]].map(async([name,port])=>{const server=createServer({key:readFileSync(`${root}/${name}.key`),cert:readFileSync(`${root}/${name}.crt`)},(req,res)=>service.app.routing(req,res));await new Promise<void>(resolve=>server.listen(Number(port),'0.0.0.0',resolve));return server;}));
+console.log('Isolated release transport fixtures ready: 3121, 3444, 3445, 3446');
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{void(async()=>{for(const server of others)server.closeAllConnections();await Promise.all(others.map(server=>new Promise<void>(resolve=>server.close(()=>resolve()))));await service.close();process.exit(0);})();});
