@@ -114,8 +114,12 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build bundled application
         run: npm run build && npm run android:assets
-      - name: Install Android SDK components
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          cmdline-tools-version: '15859902'
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
       - name: Build debug APK
         run: bash android/gradlew -p android --no-daemon :app:assembleDebug
       - name: Upload Android APK
