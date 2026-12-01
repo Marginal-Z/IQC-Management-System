@@ -76,6 +76,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test business workflows
         run: npm run test:ui
+      - name: Build GitHub Pages frontend
+        run: npm run build:pages
+      - name: Test standalone Pages frontend
+        run: npm run test:pages
       - name: Upload browser report
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -83,8 +87,10 @@ jobs:
           name: iqc-browser-report-${{ github.sha }}
           path: |
             playwright-report/
+            playwright-pages-report/
             test-results/screenshots/
             test-results/browser/
+            test-results/pages-browser/
           if-no-files-found: warn
           retention-days: 14
 

@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'tests/pages',outputDir:'test-results/pages-browser',workers:1,timeout:30000,use:{baseURL:'http://127.0.0.1:3118/IQC-Management-System/',headless:true,actionTimeout:10000,screenshot:'only-on-failure',trace:'retain-on-failure'},webServer:{command:'node scripts/serve-pages.mjs',url:'http://127.0.0.1:3118/IQC-Management-System/',reuseExistingServer:!process.env.CI,timeout:30000},reporter:[['list'],['html',{outputFolder:'playwright-pages-report',open:'never'}]]});

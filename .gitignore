@@ -7,6 +7,7 @@ dist/
 data/
 test-results/
 playwright-report/
+playwright-pages-report/
 android/.gradle/
 android/local.properties
 android/**/build/

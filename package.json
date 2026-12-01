@@ -18,7 +18,9 @@
     "android:assets": "tsx scripts/package-android.ts",
     "backup": "tsx scripts/backup.ts",
     "setup:production": "node --env-file-if-exists=.env dist/server/scripts/setup.js",
-    "backup:production": "node --env-file-if-exists=.env dist/server/scripts/backup.js"
+    "backup:production": "node --env-file-if-exists=.env dist/server/scripts/backup.js",
+    "build:pages": "vue-tsc --noEmit && vite build --mode pages",
+    "test:pages": "node scripts/test-ui.mjs --config=playwright.pages.config.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
