@@ -8,6 +8,10 @@
 
 源码仓库：[Marginal-Z/IQC-Management-System](https://github.com/Marginal-Z/IQC-Management-System)。后续开发以 GitHub 分支与 PR 为准，GitHub Actions 自动运行检查、浏览器测试并生成网页、服务端运行包和 Android 调试 APK。参见 [GitHub 开发与构建](docs/GitHub开发与构建.md)。
 
+## 在线网页
+
+[打开 GitHub Pages 网页端](https://marginal-z.github.io/IQC-Management-System/)。网页资源由 GitHub Actions 在 main 的 CI 通过后发布；当前在线后端尚未部署，连接 HTTPS API 后启用业务登录。详见 [Pages 部署](docs/GitHubPages部署.md)。
+
 ## 本机访问
 
 本地地址是 **http://localhost:3001**。首次运行使用 `npm run setup` 创建自己的管理员账号和密码；仓库不提供固定密码。本机已初始化的账号保持不变。登录后通过「设置 → 用户与角色」创建仓库、检验员和主管账号。管理员默认可查看业务、报表及维护配置；检验操作权限在角色页单独配置。
