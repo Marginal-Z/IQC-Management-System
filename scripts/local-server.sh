@@ -5,6 +5,7 @@ cd "$project_dir"
 state_dir="$project_dir/.tools/local-server"
 mkdir -p "$state_dir"
 pid_file="$state_dir/supervisor.pid"
+if [[ -x "$project_dir/.tools/node/bin/node" ]]; then node_bin="$project_dir/.tools/node/bin/node"; else node_bin="$(command -v node)"; fi
 managed_pid() {
   [[ -f "$pid_file" ]] || return 1
   read -r server_pid < "$pid_file"
@@ -15,6 +16,8 @@ managed_pid() {
   [[ "${args[1]:-}" == "$project_dir/scripts/local-server.sh" && "${args[2]:-}" == run ]]
 }
 case "${1:-status}" in
+  config) exec "$node_bin" dist/server/server/config.js --print-runtime-config ;;
+  health) exec "$node_bin" dist/server/scripts/health.js "${2:-http://127.0.0.1:3001}" ;;
   status)
     if managed_pid; then printf 'RUNNING %s\n' "$server_pid"; else printf 'STOPPED\n'; fi
     ;;
@@ -31,11 +34,6 @@ case "${1:-status}" in
   run)
     exec 9>"$state_dir/run.lock"
     flock -n 9 || { printf 'IQC server is already managed.\n' >&2; exit 1; }
-    if [[ -x "$project_dir/.tools/node/bin/node" ]]; then
-      node_bin="$project_dir/.tools/node/bin/node"
-    else
-      node_bin="$(command -v node)"
-    fi
     [[ -f dist/server/server/main.js && -f dist/web/index.html && -f .env ]] || {
       printf 'A production build and .env are required; see docs/本机服务器.md.\n' >&2; exit 1;
     }

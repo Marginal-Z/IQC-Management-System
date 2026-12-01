@@ -5,7 +5,7 @@ import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import websocket from '@fastify/websocket';
 import { z, ZodError } from 'zod';
-import { writeFileSync, createReadStream, existsSync, unlinkSync } from 'node:fs';
+import { writeFileSync, createReadStream, existsSync, unlinkSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import ExcelJS from 'exceljs';
 import { Store, id, now, passwordHash, passwordMatches } from './db.js';
@@ -51,7 +51,7 @@ export async function createApp(options: { dataDir?: string; logger?: boolean; b
   const mutation = (req: FastifyRequest, fn: () => unknown) => ok(mutate(s, req.user, req.headers['idempotency-key'], `${req.method} ${req.url}`, req.body ?? null, fn));
   const terminal = (req: FastifyRequest) => String(req.headers['x-client-type'] ?? 'web');
   const authResponse = (req: FastifyRequest, reply: any, tokens: any) => {
-    reply.setCookie('iqc_refresh', tokens.refreshToken, { httpOnly:true, secure:process.env.COOKIE_SECURE==='true', sameSite:'strict', path:'/api/v1/auth', maxAge:7*86400 });
+    reply.setCookie('iqc_refresh', tokens.refreshToken, { httpOnly:true, secure:req.protocol==='https'||process.env.COOKIE_SECURE==='true', sameSite:'strict', path:'/api/v1/auth', maxAge:7*86400 });
     const data = { ...tokens }; if (req.headers['x-client-type'] !== 'android') delete data.refreshToken; return ok(data);
   };
   app.get('/api/v1/health', async () => ok({ status:'ready', initialized:!!s.get('SELECT id FROM users LIMIT 1') }));
@@ -215,7 +215,17 @@ export async function createApp(options: { dataDir?: string; logger?: boolean; b
     socket.on('close',()=>{clearTimeout(deadline);clearInterval(timer);sockets.delete(socket);});if(token){clearTimeout(deadline);send();}
   });
   let reminders:NodeJS.Timeout|undefined;if(options.background!==false)reminders=setInterval(()=>{try{sweepReminders(s);}catch(e){app.log.error(e);}},30000);
-  if(existsSync(resolve('dist/web/index.html'))){await app.register(fastifyStatic,{root:resolve('dist/web'),prefix:'/'});app.setNotFoundHandler((req,reply)=>req.url.startsWith('/api/')?reply.code(404).send({code:'error.notFound',message:'error.notFound',data:null}):reply.sendFile('index.html'));}
+  app.get('/downloads/:name',async(req,reply)=>{
+    const name=(req.params as any).name as string;
+    if(!/^(?:iqc-[a-z0-9.-]+\.apk|iqc-root-ca\.crt|release\.json)$/i.test(name))fail(404,'error.notFound');
+    const file=join(s.directory,'distribution',name);
+    if(!existsSync(file)||!lstatSync(file).isFile()||lstatSync(file).isSymbolicLink())fail(404,'error.notFound');
+    reply.header('Cache-Control','no-store');
+    if(name.endsWith('.apk'))reply.type('application/vnd.android.package-archive').header('Content-Disposition',`attachment; filename="${name}"`);
+    else reply.type(name.endsWith('.json')?'application/json':'application/x-x509-ca-cert');
+    return reply.send(createReadStream(file));
+  });
+  if(existsSync(resolve('dist/web/index.html'))){await app.register(fastifyStatic,{root:resolve('dist/web'),prefix:'/'});app.setNotFoundHandler((req,reply)=>req.url.startsWith('/api/')||req.url.startsWith('/downloads/')?reply.code(404).send({code:'error.notFound',message:'error.notFound',data:null}):reply.sendFile('index.html'));}
   app.addHook('onClose',async()=>{if(reminders)clearInterval(reminders);for(const socket of sockets)socket.terminate();s.close();});
   return app;
 }

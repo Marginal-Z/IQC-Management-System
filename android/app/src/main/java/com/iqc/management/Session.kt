@@ -36,7 +36,7 @@ class Session private constructor(private val context: Context) {
         prefs.edit().putString("session",raw).apply()
     }
     @Synchronized fun clear(){prefs.edit().remove("session").apply()}
-    fun baseUrl()=prefs.getString("server","")!!.trimEnd('/')
+    fun baseUrl()=prefs.getString("server",BuildConfig.SERVER_ORIGIN)!!.trimEnd('/')
     fun accessToken()=tokens().optString("accessToken")
     fun request(path:String,method:String,headers:JSONObject,bytes:ByteArray):Response {
         require(path.startsWith("/api/v1/")&&!path.contains("..")&&!path.contains('\\'))
