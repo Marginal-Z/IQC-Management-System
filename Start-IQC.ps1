@@ -1,5 +1,3 @@
-# Run in PowerShell 7. Development and the server run in WSL Ubuntu.
-$ErrorActionPreference = 'Stop'
-$projectDirectory = $PSScriptRoot
-Set-Location -LiteralPath $projectDirectory
-wsl.exe -d Ubuntu -- bash scripts/start-local.sh
+# Run in PowerShell 7. The server runs in a hidden WSL Ubuntu process.
+param([switch]$LocalOnly)
+& "$PSScriptRoot/scripts/Manage-IqcServer.ps1" -Action Start -LocalOnly:$LocalOnly

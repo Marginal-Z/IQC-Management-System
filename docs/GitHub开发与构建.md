@@ -2,7 +2,7 @@
 
 仓库：https://github.com/Marginal-Z/IQC-Management-System
 
-后续以 GitHub 仓库作为源码基准，功能修改进入分支和 Pull Request，由 GitHub Actions 测试、构建并提供产物。本地工作区用于必要的调试与设备验证；交付构建以对应提交的 Actions 结果为准。网页端发布到 GitHub Pages，后端暂时保持本地运行，参见 [Pages 部署](GitHubPages部署.md)。
+后续以 GitHub 仓库作为源码基准，功能修改进入分支和 Pull Request，由 GitHub Actions 测试、构建并提供产物。用户电脑负责实际服务器运行，以及必要的调试与设备验证；交付构建以对应提交的 Actions 结果为准。GitHub Pages 已取消，主分支不自动发布网站，参见 [本机服务器](本机服务器.md)。
 
 ## 开发流程
 

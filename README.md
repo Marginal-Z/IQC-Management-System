@@ -8,22 +8,24 @@
 
 源码仓库：[Marginal-Z/IQC-Management-System](https://github.com/Marginal-Z/IQC-Management-System)。后续开发以 GitHub 分支与 PR 为准，GitHub Actions 自动运行检查、浏览器测试并生成网页、服务端运行包和 Android 调试 APK。参见 [GitHub 开发与构建](docs/GitHub开发与构建.md)。
 
-## 在线网页
+## 本机服务器
 
-[打开 GitHub Pages 网页端](https://marginal-z.github.io/IQC-Management-System/)。网页资源由 GitHub Actions 在 main 的 CI 通过后发布；当前在线后端尚未部署，连接 HTTPS API 后启用业务登录。详见 [Pages 部署](docs/GitHubPages部署.md)。
+网页、接口、数据库和照片均由用户电脑上的 WSL Ubuntu 提供，数据保存在 D 盘。GitHub 仅保留源码、测试和构建；GitHub Pages 托管及自动发布已取消。局域网设备使用启动脚本显示的 `http://<电脑局域网 IPv4>:3001/`，详见 [本机服务器](docs/本机服务器.md)。
 
 ## 本机访问
 
 本地地址是 **http://localhost:3001**。首次运行使用 `npm run setup` 创建自己的管理员账号和密码；仓库不提供固定密码。本机已初始化的账号保持不变。登录后通过「设置 → 用户与角色」创建仓库、检验员和主管账号。管理员默认可查看业务、报表及维护配置；检验操作权限在角色页单独配置。
 
-手动启动，**PowerShell 7**：
+手动启动、检查状态与停止，**PowerShell 7**：
 
 ```powershell
 Set-Location -LiteralPath 'D:\IQC Management System'
 .\Start-IQC.ps1
+.\Status-IQC.ps1
+.\Stop-IQC.ps1
 ```
 
-终端按 `Ctrl+C` 停止。没有添加 Windows 或 WSL 自动启动。
+启动后在后台运行，关闭终端不会停止服务；停止使用 `Stop-IQC.ps1`。首次局域网配置及网络地址变化后，Windows 会要求管理员授权以刷新 TCP 3001 转发及仅限本地子网的防火墙规则。仅本机运行可用 `Start-IQC.ps1 -LocalOnly`。没有添加 Windows 或 WSL 开机启动。
 
 ## 从源码安装
 
