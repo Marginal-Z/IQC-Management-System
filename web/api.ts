@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { createUuid } from './uuid';
 import type { User } from '../shared/domain';
 import { apiFetch } from './native';
 import {backendAvailable,backendOrigin} from './backend';
@@ -16,7 +17,7 @@ async function refreshToken(){
 export async function request<T=any>(path:string,options:{method?:string;body?:any;key?:string;blob?:boolean;retry?:boolean;timeoutMs?:number}={}):Promise<T>{
   if(!backendAvailable.value)throw new RequestError('hosting.notConfigured');
   const headers:Record<string,string>={};if(token)headers.Authorization=`Bearer ${token}`;
-  if(options.method&&options.method!=='GET')headers['Idempotency-Key']=options.key??crypto.randomUUID();
+  if(options.method&&options.method!=='GET')headers['Idempotency-Key']=options.key??createUuid();
   const body=options.body instanceof FormData?options.body:options.body===undefined?undefined:JSON.stringify(options.body);
   if(body&&!(body instanceof FormData))headers['Content-Type']='application/json';
   let res:Response;try{res=await apiFetch(`/api/v1${path}`,{method:options.method??'GET',headers,body,signal:options.timeoutMs?AbortSignal.timeout(options.timeoutMs):undefined});}catch{throw new RequestError('error.network');}
