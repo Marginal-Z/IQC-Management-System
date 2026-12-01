@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>来料检验管理系统</title>
+<style>
+:root{--bg:#f5f5f7;--surface:#fff;--text:#1d1d1f;--text2:#6e6e73;--text3:#86868b;--line:#e5e5ea;--accent:#0071e3;--soft:#e8f1fd;--hover:#f0f0f2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--surface:#2c2c2e;--text:#f5f5f7;--text2:#a1a1a6;--text3:#8e8e93;--line:#3a3a3c;--accent:#2997ff;--soft:#1c3550;--hover:#3a3a3c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1c1e;--surface:#2c2c2e;--text:#f5f5f7;--text2:#a1a1a6;--text3:#8e8e93;--line:#3a3a3c;--accent:#2997ff;--soft:#1c3550;--hover:#3a3a3c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:18px;height:18px;flex:none}
+.app{display:flex;height:100%}
+aside{width:240px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:width .2s;flex:none}
+.app.min aside{width:68px}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden}
+.mark{width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.mark .ic{width:16px;height:16px}
+nav{flex:1;overflow-y:auto;padding:8px 12px}
+.g1{width:100%;display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:8px;color:var(--text);font-weight:500;white-space:nowrap}
+.g1:hover,.g2 a:hover{background:var(--hover)}
+.g.on>.g1{color:var(--accent)}
+.g1 .lb{flex:1;text-align:left}
+.g1 .ch{display:flex;color:var(--text3);transition:transform .15s}
+.g1 .ch .ic{width:14px;height:14px}
+.g.open>.g1 .ch{transform:rotate(90deg)}
+.g2{display:none;padding:2px 0 6px 38px}
+.g.open>.g2{display:block}
+.g2 a{display:block;height:34px;line-height:34px;padding:0 10px;border-radius:8px;color:var(--text2);text-decoration:none;white-space:nowrap}
+.g2 a.act{background:var(--soft);color:var(--accent);font-weight:500}
+.app.min .brand span:last-child,.app.min .lb,.app.min .ch,.app.min .g2{display:none!important}
+.app.min .brand{padding:0 21px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.tg{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--text2)}
+.tg:hover{background:var(--hover)}
+.crumb{flex:1;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--text);font-weight:500}
+.dd{position:relative}
+.chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;color:var(--text2)}
+.chip:hover{background:var(--hover)}
+.menu{position:absolute;right:0;top:36px;min-width:132px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;display:none;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.dd.open .menu{display:block}
+.menu button{width:100%;text-align:left;padding:7px 10px;border-radius:6px}
+.menu button:hover{background:var(--hover)}
+.menu button.cur{color:var(--accent)}
+main{flex:1;overflow:auto;padding:28px 32px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:22px;font-weight:600;letter-spacing:-.01em;flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{opacity:.9}
+.btn .ic{width:16px;height:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.kpis div{padding:18px 22px;border-left:1px solid var(--line)}
+.kpis div:first-child{border-left:0}
+.kpis small{display:block;color:var(--text2)}
+.kpis strong{font-size:26px;font-weight:600;color:var(--text3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ph{padding:14px 20px;border-bottom:1px solid var(--line);font-weight:600}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{padding:8px 12px;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-color:var(--accent);font-weight:500}
+.filters{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.filters input{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:150px}
+.filters input::placeholder{color:var(--text3)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--text2);padding:11px 16px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
+.empty{padding:56px 24px;text-align:center}
+.empty h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.empty p{color:var(--text2);max-width:420px;margin:0 auto}
+.panel .empty{padding:40px 24px}
+.dgrid{display:grid;grid-template-columns:1fr 300px;gap:16px}.dl{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 24px;padding:20px}.dl small{display:block;color:var(--text2)}.dl b{font-weight:500;color:var(--text3)}.badge{padding:2px 10px;border-radius:20px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:500}.tl{padding:20px 20px 0;list-style:none}.tl li{position:relative;padding:0 0 22px 22px;color:var(--text2)}.tl li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}.tl li::after{content:"";position:absolute;left:4px;top:18px;bottom:0;width:1px;background:var(--line)}.tl li:last-child::after{display:none}.tl li.now{color:var(--text);font-weight:500}.tl li.now::before{border-color:var(--accent);background:var(--accent)}.crumb a{color:var(--text2);text-decoration:none}.crumb a:hover{color:var(--accent)}.f2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding:20px}.f2 label{display:block;color:var(--text2);font-size:13px;margin-bottom:4px}.f2 input,.f2 select{width:100%;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}.f2 input:disabled{opacity:.6}textarea.in{width:100%;height:96px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;resize:vertical}.el td{padding:8px 10px;border-bottom:1px solid var(--line)}.el input:not([type]),.el select{width:100%;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit}.el input:disabled{opacity:.5}.el .x{color:var(--text3);padding:4px 8px}.el .x:hover{color:#d70015}.bn{padding:14px 20px;border-radius:10px;margin-bottom:16px;font-weight:500;background:var(--soft);color:var(--accent)}.badge.ok{background:#e6f4ea;color:#1a7f37}.badge.ng{background:#fdeaec;color:#d70015}.badge.sp{background:#fff4d6;color:#9a6700}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr}.dl{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){main{padding:20px 16px}.kpis{grid-template-columns:1fr 1fr}.kpis div:nth-child(3){border-left:0}.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside>
+<div class="brand"><div class="mark" id="logo"></div><span>来料检验</span></div>
+<nav id="nav" aria-label="主导航"></nav>
+</aside>
+<div class="main">
+<header>
+<button class="tg" id="tg" aria-label="收起或展开侧边栏"></button>
+<div class="crumb" id="crumb"></div>
+<div class="dd" id="lang"><button class="chip" id="langb" aria-haspopup="true"></button><div class="menu"><button class="cur">简体中文</button><button>English</button></div></div>
+<button class="tg" id="bell" aria-label="消息"></button>
+<div class="chip" id="user"></div>
+</header>
+<main id="view"></main>
+</div>
+</div>
+<script>
+const I={home:'M3 11l9-8 9 8M5 10v10h14V10',check:'M9 4h6a1 1 0 011 1v1H8V5a1 1 0 011-1zM8 6H6a1 1 0 00-1 1v13a1 1 0 001 1h12a1 1 0 001-1V7a1 1 0 00-1-1h-2M9 14l2 2 4-4',trace:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',db:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',chart:'M4 20h16M7 20v-7M12 20V5M17 20v-10',gear:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4',chev:'M9 6l6 6-6 6',globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z',bell:'M6 16v-5a6 6 0 1112 0v5l1.5 2h-15zM10 21h4',side:'M4 5h16v14H4zM9 5v14',up:'M12 16V4M7 9l5-5 5 5M4 20h16',plus:'M12 5v14M5 12h14',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-6 8-6s8 2 8 6'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${I[n]}"/></svg>`;
+const NAV=[
+{id:'home',t:'工作台',i:'home',c:[['overview','总览']]},
+{id:'insp',t:'检验管理',i:'check',c:[['pool','待检单池'],['records','检验记录'],['approval','特采审批']]},
+{id:'trace',t:'追溯查询',i:'trace',c:[['batch','批次追溯']]},
+{id:'data',t:'基础数据',i:'db',c:[['materials','物料管理'],['suppliers','供应商管理'],['templates','检验模板'],['labelrules','标签解析规则'],['dict','原因与处置字典']]},
+{id:'report',t:'统计报表',i:'chart',c:[['rsup','供应商质量'],['rtime','检验时效'],['rdef','不良分布']]},
+{id:'set',t:'设置',i:'gear',c:[['users','用户与角色'],['orgs','组织部门'],['remind','提醒规则'],['sys','系统参数'],['logs','操作日志']]}];
+const R=['还没有统计数据','产生检验记录后，这里会自动生成统计。'];
+const P={
+pool:{cols:['单号','料号','物料描述','供应商','批次','数量','收料时间','状态','检验员'],e:['还没有待检单','仓库管理员在 PDA 上扫码并提交送检后，待检单会出现在这里。'],tabs:['全部','待检','检验中','已超时'],f:['料号','供应商','送货单号','收料日期']},
+records:{cols:['检验单号','料号','供应商','批次','判定','检验员','完成时间'],e:['还没有检验记录','检验员完成判定后，记录会自动归档，并可随时追溯。'],f:['料号','供应商','批次']},
+approval:{cols:['单号','料号','供应商','特采原因','申请人','申请时间','状态'],e:['没有待审批的特采申请','检验员申请特采后，会在这里等你审批。']},
+batch:{e:['输入条件开始追溯','可按料号、批次、供应商、送货单号、PO 或日期范围查询，查看从收料到处置的完整链路。'],f:['料号','批次','供应商','送货单号','PO']},
+materials:{cols:['料号','物料描述','类别','规格','默认供应商','检验模板','状态'],e:['还没有物料','先导入 Excel 或手动新增物料，仓库扫码时才能识别料号。'],a:[['up','导入 Excel'],['plus','新增物料',1]],f:['料号或描述']},
+suppliers:{cols:['供应商编码','名称','联系人','电话','状态'],e:['还没有供应商','先导入 Excel 或手动新增供应商。'],a:[['up','导入 Excel'],['plus','新增供应商',1]],f:['编码或名称']},
+templates:{cols:['模板名称','适用范围','检验项数量','更新时间','状态'],e:['还没有检验模板','为物料或物料类别配置检验项和判定规则。'],a:[['plus','新建模板',1,'templates-detail']]},
+labelrules:{cols:['规则名称','适用供应商','条码类型','字段映射','状态'],e:['还没有解析规则','供应商标签格式不同时，在这里配置料号、批次、数量等字段的取值方式。'],a:[['plus','新建规则',1]]},
+dict:{cols:['类型','名称','说明','状态'],e:['还没有字典条目','维护不合格原因和处置方式，检验判定时可直接选择。'],a:[['plus','新增条目',1]]},
+rsup:{e:R},rtime:{e:R},rdef:{e:R},
+users:{cols:['姓名','账号','角色','部门','状态'],e:['还没有用户','新增用户并分配角色，仓库管理员、检验员和主管才能登录。'],a:[['plus','新增用户',1]]},
+orgs:{cols:['部门名称','上级部门','负责人','人数'],e:['还没有部门','先建立部门，再把用户归入对应部门。'],a:[['plus','新增部门',1]]},
+remind:{cols:['规则名称','触发条件','提醒对象','渠道','状态'],e:['还没有提醒规则','设置待检超时多久提醒检验员，超过多久升级给主管。'],a:[['plus','新建规则',1]]},
+sys:{e:['系统参数','时区、附件保留期等全局设置会放在这里。']},
+logs:{cols:['时间','操作人','操作','对象','详情'],e:['还没有操作日志','所有关键操作都会在这里留痕，不可删除。'],f:['操作人','对象']}};
+const $=s=>document.querySelector(s),app=$('#app');
+$('#logo').innerHTML=ic('check');$('#tg').innerHTML=ic('side');$('#bell').innerHTML=ic('bell');
+$('#langb').innerHTML=ic('globe')+'<span id="ll">简体中文</span>'+ic('chev').replace('class="ic"','class="ic" style="transform:rotate(90deg);width:12px;height:12px"');
+$('#user').innerHTML=ic('user')+'<span>管理员</span>';
+const open=new Set(['insp']);
+const cur=()=>location.hash.slice(1)||'overview';
+function nav(){const c=cur().replace('-detail','');$('#nav').innerHTML=NAV.map(g=>{const on=g.c.some(x=>x[0]===c);if(on)open.add(g.id);return `<div class="g ${open.has(g.id)?'open':''} ${on?'on':''}"><button class="g1" data-g="${g.id}" aria-expanded="${open.has(g.id)}">${ic(g.i)}<span class="lb">${g.t}</span><span class="ch">${ic('chev')}</span></button><div class="g2">${g.c.map(x=>`<a href="#${x[0]}" class="${x[0]===c?'act':''}">${x[1]}</a>`).join('')}</div></div>`}).join('')}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DT={pool:'待检单详情',templates:'模板编辑',approval:'审批详情'},DV={pool:()=>detail(),templates:()=>tplView(),approval:()=>apView()};
+const nr=()=>({n:'',m:'',t:'q',lo:'',hi:'',ph:false}),T={name:'',sc:'cat',samp:'all',rows:[nr()]},A={st:'wait',cm:'',err:0};
+const op=(v,cur,l)=>`<option value="${v}" ${v===cur?'selected':''}>${l}</option>`;
+function tplView(){const rows=T.rows.map((r,i)=>`<tr><td><input data-f="n" data-i="${i}" value="${esc(r.n)}" placeholder="检验项名称" aria-label="检验项名称"></td><td><input data-f="m" data-i="${i}" value="${esc(r.m)}" placeholder="如目视、卡尺" aria-label="检验方法"></td><td><select data-f="t" data-i="${i}" aria-label="类型">${op('q',r.t,'定量（上下限）')}${op('l',r.t,'定性（合格/不合格）')}</select></td><td><input data-f="lo" data-i="${i}" value="${esc(r.lo)}" ${r.t==='l'?'disabled':''} aria-label="下限"></td><td><input data-f="hi" data-i="${i}" value="${esc(r.hi)}" ${r.t==='l'?'disabled':''} aria-label="上限"></td><td><input type="checkbox" data-f="ph" data-i="${i}" ${r.ph?'checked':''} style="width:auto" aria-label="要求拍照"></td><td><button class="x" data-x="del" data-i="${i}" aria-label="删除检验项">删除</button></td></tr>`).join('');
+return `<div class="top"><h1>新建检验模板</h1><button class="btn" onclick="location.hash='templates'">取消</button><button class="btn pri">保存模板</button></div><div class="panel" style="margin-bottom:16px"><div class="ph">基本信息</div><div class="f2"><div><label>模板名称</label><input id="tn" value="${esc(T.name)}" placeholder="如 包材外观检验"></div><div><label>适用范围</label><select data-g="sc">${op('cat',T.sc,'按物料类别')}${op('mat',T.sc,'按指定物料')}</select></div><div><label>适用对象</label><input placeholder="先在物料管理中添加物料或类别" disabled></div><div><label>抽样方式</label><select data-g="samp">${op('all',T.samp,'全检')}${op('n',T.samp,'固定数量')}${op('p',T.samp,'按比例')}</select></div></div></div><div class="panel"><div class="ph" style="display:flex;align-items:center">检验项<span style="flex:1"></span><button class="btn" data-x="add">${ic('plus')}添加检验项</button></div><div class="scroll"><table class="el"><thead><tr><th>检验项名称</th><th>检验方法</th><th>类型</th><th>下限</th><th>上限</th><th>要求拍照</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+function apView(){const s=A.st,bd={wait:['待审批',''],ok:['已批准特采','ok'],no:['已驳回','ng']}[s];const f=['料号','物料描述','供应商','批次','数量','申请人'];
+return `<div class="top"><h1>特采申请 <span style="color:var(--text3)">—</span></h1><span class="badge ${bd[1]}">${bd[0]}</span>${s==='wait'?'<button class="btn" data-x="no">驳回</button><button class="btn pri" data-x="ok">批准特采</button>':''}</div>${s==='ok'?'<div class="bn">已批准特采，已通知仓库按特采入库。</div>':''}${s==='no'?'<div class="bn">已驳回，单据判为不合格，已通知仓库隔离或退货。</div>':''}${A.err&&s==='wait'?'<div class="bn" style="background:#fdeaec;color:#d70015">驳回时必须填写审批意见。</div>':''}<div class="dgrid"><div><div class="panel" style="margin-bottom:16px"><div class="ph">物料信息</div><div class="dl">${f.map(x=>`<div><small>${x}</small><b>—</b></div>`).join('')}</div></div><div class="panel" style="margin-bottom:16px"><div class="ph">特采原因</div><div class="empty"><h3>暂无内容</h3><p>检验员申请特采时填写的原因会显示在这里。</p></div></div><div class="panel"><div class="ph">检验结果</div><div class="scroll"><table><thead><tr><th>检验项</th><th>标准</th><th>实测</th><th>判定</th></tr></thead></table></div><div class="empty"><h3>暂无检验结果</h3><p>检验员提交的逐项结果和照片会显示在这里。</p></div></div></div><div class="panel" style="align-self:start"><div class="ph">审批意见</div><div style="padding:16px 20px"><textarea class="in" id="cm" placeholder="批准或驳回的理由（驳回必填）" ${s==='wait'?'':'disabled'}>${esc(A.cm)}</textarea></div></div></div>`}
+function detail(){const f=['料号','物料描述','供应商','批次','数量','送货单号','收料人','收料时间'];return `<div class="top"><h1>待检单 <span style="color:var(--text3)">—</span></h1><span class="badge">待检</span><button class="btn pri">分派检验员</button></div><div class="dgrid"><div><div class="panel" style="margin-bottom:16px"><div class="ph">收料信息</div><div class="dl">${f.map(x=>`<div><small>${x}</small><b>—</b></div>`).join('')}</div></div><div class="panel" style="margin-bottom:16px"><div class="ph">检验项结果</div><div class="scroll"><table><thead><tr><th>检验项</th><th>标准</th><th>实测</th><th>判定</th></tr></thead></table></div><div class="empty"><h3>尚未开始检验</h3><p>检验员领单后，按模板逐项录入的结果会显示在这里。</p></div></div><div class="panel"><div class="ph">现场照片</div><div class="empty"><h3>没有照片</h3><p>仓库收料和检验员检验时上传的照片会显示在这里。</p></div></div></div><div class="panel" style="align-self:start"><div class="ph">处理进度</div><ol class="tl"><li class="now">收料登记</li><li>已通知检验员</li><li>检验员领单</li><li>检验判定</li><li>仓库处置</li></ol></div></div>`}
+function view(){const c=cur(),b=c.replace('-detail','');const g=NAV.find(g=>g.c.some(x=>x[0]===b))||NAV[0];const pg=g.c.find(x=>x[0]===b)||g.c[0];
+$('#crumb').innerHTML=c===b?`${g.t} / <b>${pg[1]}</b>`:`${g.t} / <a href="#${b}">${pg[1]}</a> / <b>${DT[b]}</b>`;
+let h='';
+if(DT[b]&&c!==b){h=DV[b]()}else if(c==='overview'){h=`<div class="top"><h1>总览</h1></div><div class="panel kpis"><div><small>待检</small><strong>—</strong></div><div><small>检验中</small><strong>—</strong></div><div><small>已超时</small><strong>—</strong></div><div><small>今日已完成</small><strong>—</strong></div></div><div class="two"><div class="panel"><div class="ph">待检提醒</div><div class="empty"><h3>没有待处理的提醒</h3><p>有物料等待检验或已超时，会在这里列出。</p></div></div><div class="panel"><div class="ph">最近完成</div><div class="empty"><h3>还没有完成的检验</h3><p>检验员提交判定后，会在这里显示。</p></div></div></div>`}
+else{const p=P[c];const a=(p.a||[]).map(x=>`<button class="btn ${x[2]?'pri':''}"${x[3]?` onclick="location.hash='${x[3]}'"`:''}>${ic(x[0])}${x[1]}</button>`).join('');
+h=`<div class="top"><h1>${pg[1]}</h1>${a}</div><div class="panel">`;
+if(p.tabs)h+=`<div class="tabs">${p.tabs.map((t,i)=>`<button class="${i?'':'on'}">${t}</button>`).join('')}</div>`;
+if(p.f)h+=`<div class="filters">${p.f.map(f=>`<input placeholder="${f}" aria-label="${f}">`).join('')}</div>`;
+if(p.cols)h+=`<div class="scroll"><table><thead><tr>${p.cols.map(t=>`<th>${t}</th>`).join('')}</tr></thead></table></div>`;
+h+=`<div class="empty"><h3>${p.e[0]}</h3><p>${p.e[1]}</p>${DT[c]?`<p style="margin-top:12px"><a href="#${c}-detail" style="color:var(--accent)">查看${DT[c]}页布局</a></p>`:''}</div></div>`}
+$('#view').innerHTML=h;nav()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('.g1');if(!b)return;const id=b.dataset.g;if(app.classList.contains('min')){app.classList.remove('min');open.add(id)}else open.has(id)?open.delete(id):open.add(id);nav()});
+$('#tg').onclick=()=>app.classList.toggle('min');
+$('#langb').onclick=e=>{e.stopPropagation();$('#lang').classList.toggle('open')};
+$('#lang .menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#lang .menu button').forEach(x=>x.classList.toggle('cur',x===b));$('#ll').textContent=b.textContent;$('#lang').classList.remove('open')});
+document.addEventListener('click',()=>$('#lang').classList.remove('open'));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;if(x==='add')T.rows.push(nr());else if(x==='del'){if(T.rows.length>1)T.rows.splice(+b.dataset.i,1)}else if(x==='ok'){A.st='ok';A.err=0}else if(x==='no'){if(A.cm.trim()){A.st='no';A.err=0}else A.err=1}view()});
+document.addEventListener('input',e=>{const t=e.target,v=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f)T.rows[+t.dataset.i][t.dataset.f]=v;else if(t.dataset.g)T[t.dataset.g]=v;else if(t.id==='tn')T.name=v;else if(t.id==='cm')A.cm=v});
+document.addEventListener('change',e=>{if(e.target.dataset.f==='t')view()});
+addEventListener('hashchange',view);view();
+</script>
+</body>
+</html>

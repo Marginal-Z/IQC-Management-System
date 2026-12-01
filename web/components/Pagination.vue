@@ -1,0 +1,2 @@
+<script setup lang="ts">import {t} from '../i18n';defineProps<{page:number;total:number;pageSize:number}>();defineEmits(['update:page']);</script>
+<template><div class="pagination"><span>{{t('common.total',{count:total})}}</span><div><button :disabled="page<=1" @click="$emit('update:page',page-1)">{{t('common.previous')}}</button><span>{{page}} / {{Math.max(1,Math.ceil(total/pageSize))}}</span><button :disabled="page*pageSize>=total" @click="$emit('update:page',page+1)">{{t('common.next')}}</button></div></div></template>

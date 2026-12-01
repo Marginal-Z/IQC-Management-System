@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QC 平板端 - 待办与检验录入</title>
+<style>
+:root{--bg:#f5f5f7;--surface:#fff;--text:#1d1d1f;--text2:#6e6e73;--text3:#86868b;--line:#e5e5ea;--accent:#0071e3;--soft:#e8f1fd;--ok:#1a7f37;--oks:#e6f4ea;--bad:#d70015;--bads:#fdeaec;--warn:#9a6700;--warns:#fff4d6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1e;--surface:#2c2c2e;--text:#f5f5f7;--text2:#a1a1a6;--text3:#8e8e93;--line:#3a3a3c;--accent:#2997ff;--soft:#1c3550;--ok:#4cc16b;--oks:#173b24;--bad:#ff5a67;--bads:#43191e;--warn:#e3b341;--warns:#3d3317;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1c1e;--surface:#2c2c2e;--text:#f5f5f7;--text2:#a1a1a6;--text3:#8e8e93;--line:#3a3a3c;--accent:#2997ff;--soft:#1c3550;--ok:#4cc16b;--oks:#173b24;--bad:#ff5a67;--bads:#43191e;--warn:#e3b341;--warns:#3d3317;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:24px;height:24px;flex:none}
+.app{display:flex;height:100%}
+.rail{width:88px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 8px;gap:6px;flex:none}
+.rail button{width:72px;height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--text3)}
+.rail button.on{background:var(--soft);color:var(--accent);font-weight:500}
+.list{width:340px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+.hd{height:60px;display:flex;align-items:center;padding:0 20px;font-size:19px;font-weight:600;flex:none}
+.find{display:flex;gap:8px;padding:0 16px 12px}
+.find input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.find button{width:44px;height:44px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center}
+.seg{display:flex;margin:0 16px 8px;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{flex:1;height:36px;border-radius:8px;color:var(--text2);font-size:14px}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.empty{text-align:center;padding:48px 24px;color:var(--text2)}
+.empty h3{font-size:17px;font-weight:600;color:var(--text);margin-bottom:6px}
+.empty p{font-size:14px;max-width:320px;margin:0 auto}
+.empty a{display:inline-block;margin-top:14px;color:var(--accent);cursor:pointer;padding:8px}
+.detail{flex:1;display:flex;flex-direction:column;min-width:0}
+.dh{min-height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.dh h2{font-size:19px;font-weight:600}
+.back{display:none;width:44px;height:44px;place-items:center;border-radius:10px;color:var(--accent);margin-left:-12px}
+.sp{flex:1}
+.badge{padding:2px 12px;border-radius:20px;background:var(--soft);color:var(--accent);font-size:13px;font-weight:500;white-space:nowrap}
+.badge.ok{background:var(--oks);color:var(--ok)}.badge.ng{background:var(--bads);color:var(--bad)}.badge.sp{background:var(--warns);color:var(--warn)}
+.body{flex:1;overflow-y:auto;padding:20px 24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+.card h4{padding:14px 20px;border-bottom:1px solid var(--line);font-size:16px}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 20px;padding:16px 20px}
+.info small{display:block;color:var(--text2);font-size:13px}
+.info b{font-weight:500;color:var(--text3)}
+.note{padding:12px 16px;border-radius:10px;background:var(--warns);color:var(--warn);font-size:14px;margin-bottom:16px}
+.it{display:grid;grid-template-columns:1.2fr 1fr 1fr 168px;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+.it:last-child{border:0}
+.it small{display:block;color:var(--text2);font-size:13px}
+.it input,.rs{height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.it input:disabled,.rs:disabled{opacity:.5}
+.jg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.jg button{flex:1;height:42px;border-radius:8px;color:var(--text2)}
+.jg button.ok{background:var(--oks);color:var(--ok);font-weight:600}
+.jg button.ng{background:var(--bads);color:var(--bad);font-weight:600}
+.jg button:disabled{opacity:.5;cursor:not-allowed}
+.shots{display:flex;flex-wrap:wrap;gap:10px;padding:16px 20px}
+.shot{width:88px;height:88px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;color:var(--text3);background:var(--bg)}
+.shot.add{border:1px dashed var(--accent);color:var(--accent);background:none}
+.shot.add:disabled{opacity:.4}
+.dec{background:var(--surface);border-top:1px solid var(--line);padding:12px 24px;flex:none}
+.dec .r{display:flex;gap:10px;align-items:center}
+.vb{height:52px;padding:0 22px;border-radius:12px;border:1px solid var(--line);font-weight:600;background:var(--surface)}
+.vb:disabled{opacity:.4;cursor:not-allowed}
+.vb.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.vb.on.ng{background:var(--bad);border-color:var(--bad);color:#fff}
+.vb.on.sp{background:var(--warn);border-color:var(--warn);color:#fff}
+.go{height:52px;padding:0 28px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.hintl{font-size:13px;color:var(--bad);margin-top:8px}
+.done{padding:14px 16px;border-radius:10px;background:var(--soft);color:var(--accent);margin-bottom:16px;font-weight:500}
+.one{flex:1}
+@media (max-width:1000px){.list{width:300px}.info{grid-template-columns:1fr 1fr}.it{grid-template-columns:1fr 1fr;}.it .jg{grid-column:1/-1}}
+@media (max-width:760px){.rail{width:64px}.rail button{width:52px}.rail button span{display:none}.list{width:auto;flex:1}.detail{display:none}.app.sel .list{display:none}.app.sel .detail{display:flex}.back{display:grid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><nav class="rail" id="rail" aria-label="主导航"></nav><div class="one" id="root" style="display:flex;min-width:0"></div></div>
+<script>
+const I={list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',hist:'M12 7v5l3 2M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5',bell:'M6 16v-5a6 6 0 1112 0v5l1.5 2h-15zM10 21h4',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',scan:'M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16',cam:'M4 8h3l1.5-2h7L17 8h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z',left:'M15 6l-6 6 6 6',img:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${I[n]}"/></svg>`;
+const $=s=>document.querySelector(s);
+const N=[['todo','list','待办'],['hist','hist','历史'],['msg','bell','消息'],['me','user','我的']];
+const E={hist:['还没有检验历史','完成判定的检验记录会保存在这里，可随时查看。'],msg:['没有消息','新的待检物料和审批结果会在这里提醒你。'],me:['个人设置','账号、语言和提醒方式会放在这里。']};
+const mk=()=>({nav:'todo',tab:0,sel:0,st:'wait',it:[{r:''},{r:''},{r:''}],ph:0,vd:'',rs:'',v:['','','']});
+let S=mk();
+const VL={ok:'合格',ng:'不合格',sp:'申请特采'},TXT={ok:'已通知仓库放行入库。',ng:'已通知仓库隔离或退货。',sp:'已提交主管审批，审批结果会提醒你。'};
+const ready=()=>S.st==='doing'&&S.vd&&S.it.every(x=>x.r)&&(S.vd==='ok'||S.rs.trim());
+function badge(){if(S.st==='wait')return['待检',''];if(S.st==='doing')return['检验中',''];return[{ok:'合格',ng:'不合格',sp:'待特采审批'}[S.vd],S.vd]}
+function listPane(){const t=['待检','检验中','已超时'];return `<section class="list"><div class="hd">待办</div><div class="find"><input placeholder="扫码或输入料号、批次" aria-label="查找待检单"><button data-a="scan" aria-label="扫码">${ic('scan')}</button></div><div class="seg">${t.map((x,i)=>`<button class="${i===S.tab?'on':''}" data-a="tab" data-i="${i}">${x}</button>`).join('')}</div><div class="empty"><h3>没有待检的物料</h3><p>仓库提交送检后，会提醒你并显示在这里。</p><a data-a="sel">预览检验录入界面</a></div></section>`}
+function detailPane(){if(!S.sel)return `<section class="detail"><div class="empty" style="margin:auto"><h3>选择一张待检单</h3><p>从左侧选择后，在这里领单、录入检验结果并提交判定。</p></div></section>`;
+const [bt,bc]=badge(),dis=S.st!=='doing';
+const info=['料号','物料描述','供应商','批次','数量','送货单号'].map(x=>`<div><small>${x}</small><b>—</b></div>`).join('');
+const rows=S.it.map((x,i)=>`<div class="it"><div><b>检验项 ${i+1}</b><small>检验项由检验模板提供</small></div><div><small>标准要求</small>—</div><div><input data-i="${i}" value="${S.v[i]}" placeholder="实测值" aria-label="实测值" ${dis?'disabled':''}></div><div class="jg"><button class="${x.r==='ok'?'ok':''}" data-a="res" data-i="${i}" data-v="ok" ${dis?'disabled':''}>合格</button><button class="${x.r==='ng'?'ng':''}" data-a="res" data-i="${i}" data-v="ng" ${dis?'disabled':''}>不合格</button></div></div>`).join('');
+const bad=S.it.some(x=>x.r==='ng')&&S.vd==='ok';
+return `<section class="detail"><div class="dh"><button class="back" data-a="back" aria-label="返回">${ic('left')}</button><h2>待检单 —</h2><span class="badge ${bc}">${bt}</span><span class="sp"></span>${S.st==='wait'?'<button class="go" data-a="claim">领取并开始检验</button>':''}</div><div class="body">${S.st==='done'?`<div class="done">判定已提交：${VL[S.vd]}。${TXT[S.vd]}</div>`:''}${S.st==='wait'?'<div class="note">领取后才能录入检验结果。</div>':''}<div class="card"><h4>物料信息</h4><div class="info">${info}</div></div><div class="card"><h4>检验项</h4>${rows}</div><div class="card"><h4>现场照片</h4><div class="shots">${`<div class="shot">${ic('img')}</div>`.repeat(S.ph)}<button class="shot add" data-a="shot" aria-label="拍照" ${dis?'disabled':''}>${ic('cam')}</button></div></div></div>${S.st==='done'?'':`<div class="dec"><div class="r">${['ok','ng','sp'].map(k=>`<button class="vb ${k} ${S.vd===k?'on':''}" data-a="vd" data-v="${k}" ${dis?'disabled':''}>${VL[k]}</button>`).join('')}${S.vd&&S.vd!=='ok'?`<input class="rs" id="rs" value="${S.rs}" placeholder="${S.vd==='ng'?'不合格原因（必填）':'特采原因（必填）'}" aria-label="原因" style="flex:1">`:'<span class="sp"></span>'}<button class="go" id="go" data-a="submit" ${ready()?'':'disabled'}>提交判定</button></div>${bad?'<div class="hintl">有检验项不合格，请确认判定结果。</div>':''}</div>`}</section>`}
+function render(){$('#app').classList.toggle('sel',!!S.sel);
+$('#rail').innerHTML=N.map(n=>`<button class="${n[0]===S.nav?'on':''}" data-a="nav" data-v="${n[0]}">${ic(n[1])}<span>${n[2]}</span></button>`).join('');
+$('#root').innerHTML=S.nav==='todo'?listPane()+detailPane():`<section class="detail"><div class="hd" style="background:var(--surface);border-bottom:1px solid var(--line)">${N.find(n=>n[0]===S.nav)[2]}</div><div class="empty" style="margin:auto"><h3>${E[S.nav][0]}</h3><p>${E[S.nav][1]}</p></div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,i=+b.dataset.i;
+if(a==='nav'){S.nav=v}else if(a==='tab'){S.tab=i}else if(a==='sel'){S={...mk(),sel:1}}else if(a==='back'){S.sel=0}
+else if(a==='claim'){S.st='doing'}else if(a==='res'){S.it[i].r=S.it[i].r===v?'':v}else if(a==='shot'){S.ph++}
+else if(a==='vd'){S.vd=S.vd===v?'':v;S.rs=''}else if(a==='submit'&&ready()){S.st='done'}else if(a==='scan'){return}
+render()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='rs'){S.rs=t.value}else if(t.dataset.i!==undefined&&t.closest('.it')){S.v[+t.dataset.i]=t.value}else return;const g=$('#go');if(g)g.disabled=!ready()});
+render();
+</script>
+</body>
+</html>

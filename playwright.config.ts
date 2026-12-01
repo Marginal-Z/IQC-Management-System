@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'tests/browser',outputDir:'test-results/browser',workers:1,timeout:45000,use:{baseURL:'http://127.0.0.1:3101',headless:true,actionTimeout:10000,navigationTimeout:20000,screenshot:'only-on-failure',trace:'retain-on-failure'},webServer:{command:'npx tsx tests/ui-server.ts',url:'http://127.0.0.1:3101/api/v1/health',reuseExistingServer:!process.env.CI,timeout:60000},reporter:[['list'],['html',{open:'never'}]]});
