@@ -9,6 +9,8 @@ $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 if($LASTEXITCODE -ne 0){throw 'Cannot protect the release identity directory.'}
 $credentialsFile=Join-Path $privateDirectory 'credentials.json'
 $keystore=Join-Path $privateDirectory 'iqc-release.p12'
+$expectedFile=Join-Path $projectDirectory 'config/release-signing.json'
+if(!(Test-Path -LiteralPath $keystore) -and (Test-Path -LiteralPath $expectedFile)){throw 'A public signing identity already exists. Restore its private backup instead of replacing it.'}
 if((Test-Path -LiteralPath $credentialsFile) -ne (Test-Path -LiteralPath $keystore)){throw 'Incomplete signing identity; restore the existing backup.'}
 if(Test-Path -LiteralPath $credentialsFile){$credentials=Get-Content -LiteralPath $credentialsFile -Raw | ConvertFrom-Json}
 else {
@@ -24,11 +26,13 @@ try {
         $credentials | ConvertTo-Json | Set-Content -LiteralPath $credentialsFile -Encoding utf8
     }
     New-Item -ItemType Directory -Path (Join-Path $projectDirectory 'config') -Force | Out-Null
-    $publicCertificate=Join-Path $projectDirectory 'config/release-signing.crt'
+    $publicCertificate=Join-Path $privateDirectory 'public-certificate.crt'
     & $keytool -exportcert -rfc -keystore $keystore -storepass:env IQC_KEYSTORE_PASSWORD -alias $credentials.alias -file $publicCertificate
     if($LASTEXITCODE -ne 0){throw 'Cannot export the public signing certificate.'}
     $certificate=[Security.Cryptography.X509Certificates.X509Certificate2]::new($publicCertificate)
     $fingerprint=$certificate.GetCertHashString([Security.Cryptography.HashAlgorithmName]::SHA256).ToLowerInvariant()
-    [ordered]@{alias=$credentials.alias;sha256=$fingerprint} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $projectDirectory 'config/release-signing.json') -Encoding utf8
+    if(Test-Path -LiteralPath $expectedFile){$expected=Get-Content -LiteralPath $expectedFile -Raw | ConvertFrom-Json;if($expected.sha256 -ne $fingerprint){throw 'The local signing key does not match the established identity.'}}
+    Copy-Item -LiteralPath $publicCertificate -Destination (Join-Path $projectDirectory 'config/release-signing.crt') -Force
+    [ordered]@{alias=$credentials.alias;sha256=$fingerprint} | ConvertTo-Json | Set-Content -LiteralPath $expectedFile -Encoding utf8
     Write-Host "Release signing identity ready. Public certificate SHA256: $fingerprint"
 } finally {Remove-Item Env:IQC_KEYSTORE_PASSWORD -ErrorAction SilentlyContinue}

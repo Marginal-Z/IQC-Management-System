@@ -22,11 +22,23 @@ if($LASTEXITCODE -ne 0){throw 'Cannot read the APK manifest.'}
 if($badging -notmatch "package: name='com.iqc.management' versionCode='$($version.versionCode)' versionName='$([regex]::Escape($version.versionName))'"){throw 'APK identity/version does not match the source release.'}
 $manifest=(& $aapt dump xmltree --file AndroidManifest.xml $inputFile | Out-String)
 if($LASTEXITCODE -ne 0 -or $manifest -match 'android:(debuggable|usesCleartextTraffic)[^\r\n]*(?:0xffffffff|true)'){throw 'A release APK must disable debugging and cleartext traffic.'}
-$policy=(& $aapt dump xmltree --file res/xml/network_security_config.xml $inputFile | Out-String)
+$resourceTable=(& $aapt dump resources $inputFile | Out-String)
+if($LASTEXITCODE -ne 0){throw 'Cannot read the APK resource table.'}
+New-Item -ItemType Directory -Path (Join-Path $projectDirectory '.tools') -Force | Out-Null
+$resourceTable | Set-Content -LiteralPath (Join-Path $projectDirectory '.tools/release-resource-table.txt') -Encoding utf8
+$wslProject=(& wsl.exe -d Ubuntu --exec wslpath -a $projectDirectory | Out-String).Trim()
+function Get-ApkResourcePath([string]$Resource){
+    $path=(& wsl.exe -d Ubuntu --exec bash "$wslProject/scripts/local-server.sh" apk-resource '.tools/release-resource-table.txt' $Resource | Out-String).Trim()
+    if($LASTEXITCODE -ne 0){throw "Cannot resolve APK resource $Resource."}
+    return $path
+}
+$policyPath=Get-ApkResourcePath 'xml/network_security_config'
+$caPath=Get-ApkResourcePath 'raw/iqc_local_ca'
+$policy=(& $aapt dump xmltree --file $policyPath $inputFile | Out-String)
 if($LASTEXITCODE -ne 0 -or $policy -match 'cleartextTrafficPermitted[^\r\n]*(?:0xffffffff|true)'){throw 'Release network policy permits cleartext.'}
 $archive=[IO.Compression.ZipFile]::OpenRead($inputFile)
 try{
-    $entry=$archive.GetEntry('res/raw/iqc_local_ca.crt');if(!$entry){throw 'Release APK has no local CA.'}
+    $entry=$archive.GetEntry($caPath);if(!$entry){throw 'Release APK has no local CA.'}
     $stream=$entry.Open();try{$caHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream))}finally{$stream.Dispose()}
     if($caHash -ne (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $projectDirectory 'android/app/src/main/res/raw/iqc_local_ca.crt')).Hash){throw 'The APK CA does not match this local server.'}
 }finally{$archive.Dispose()}

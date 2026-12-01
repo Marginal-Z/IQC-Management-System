@@ -1,7 +1,7 @@
 import {createServer,type Server as HttpsServer,type ServerOptions} from 'node:https';
 import {readFileSync} from 'node:fs';
 import {X509Certificate} from 'node:crypto';
-import type {Socket} from 'node:net';
+import type {Duplex} from 'node:stream';
 import {createApp} from './app.js';
 import {runtimeConfig} from './config.js';
 
@@ -15,7 +15,7 @@ export async function startRuntime(options:{config?:ReturnType<typeof runtimeCon
   }
   const app=await createApp({dataDir:options.dataDir,logger:options.logger,background:options.background});
   let tls:HttpsServer|undefined;
-  const tlsConnections=new Set<Socket>();
+  const tlsConnections=new Set<Duplex>();
   try{
     if(tlsOptions){
       tls=createServer(tlsOptions,(req,res)=>app.routing(req,res));

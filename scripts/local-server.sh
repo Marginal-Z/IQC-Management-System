@@ -18,6 +18,7 @@ managed_pid() {
 case "${1:-status}" in
   config) exec "$node_bin" dist/server/server/config.js --print-runtime-config ;;
   health) exec "$node_bin" dist/server/scripts/health.js "${2:-http://127.0.0.1:3001}" ;;
+  apk-resource) exec "$node_bin" scripts/apk-resource-path.mjs "${2:?}" "${3:?}" ;;
   status)
     if managed_pid; then printf 'RUNNING %s\n' "$server_pid"; else printf 'STOPPED\n'; fi
     ;;
